@@ -22,6 +22,7 @@ Collection de skills maison pour [Claude Code](https://claude.com/claude-code), 
 | `wordpress` | `/gm:wordpress` | Expertise WordPress — hooks, plugin/thème custom, APIs data WP, CPT, i18n, sécurité (nonces, capabilities, escaping). |
 | `docker-devops` | `/gm:docker-devops` | Docker, Compose, Makefile, CI/CD (GitLab) — builds reproductibles, images minimales, sécurité, DX. |
 | `review` | `/gm:review` | Review d'un diff avant merge — correctness, sécurité, cacheability, standards, tests — verdict structuré. La première ligne est un verdict fixe qui compte les réserves `[technique]` et `[fonctionnel]` (chaque Blocker/Major est étiqueté). Stack-agnostique : charge les spécificités techno depuis `stack/`. Orienté GitLab. |
+| `changelog` | `/gm:changelog` | Écrit, met à jour et formate le journal des modifications (Keep a Changelog, en français, un `CHANGELOG-<majeure>.x.md` par version majeure derrière un index `CHANGELOG.md`) et les fichiers `UPGRADE-<majeure>.x.md`, conservés pour les 6 dernières versions majeures, à partir des changements de la branche. Idempotent : à relancer après chaque modification, il réconcilie les entrées de la branche au lieu de les dupliquer. Détecte les ruptures sur la surface publique (selon la stack) et rédige les étapes de mise à jour. `--release <version>` date la section `[Non publié]` et supprime les fichiers au-delà de 6 versions majeures ; `--init` rattrape un projet existant (découpage par version majeure, traduction, versions manquantes, fichiers UPGRADE) ; `--format` normalise ; `--dry-run` n'écrit rien. Ne commite ni ne tague jamais. |
 | `merge-request` | `/gm:merge-request` | Prépare une MR GitLab — commit ciblé, push, `glab mr create` en Draft avec description liée au ticket. `--ready` ouvre la MR prête à relire (au lieu de Draft) ; `--dry-run` n'exécute rien et affiche commit, branche et description prévus. |
 | `merge-review` | `/gm:merge-review` | Review côté reviewer d'une MR GitLab existante — fond, forme, langue, standards — charge le ticket Mantis lié et publie une note de synthèse + une discussion par constat, puis donne une recommandation approve / request-changes. Publie lui-même la note et les discussions (sauf avec `--dry-run`, qui n'envoie rien) et n'approuve jamais la MR. S'exécute en sous-agent. Stack-agnostique (via `gm:review`). |
 | `security` | `/gm:security` | Audit sécurité des dépendances et de l'infra — `composer audit` / `npm audit`, advisories CMS/framework, config Docker — priorisé par criticité réelle. S'exécute en sous-agent : renvoie un rapport et les commandes exactes à lancer, sans appliquer aucun correctif lui-même. Stack-agnostique : les checks spécifiques (ex. SA Drupal) viennent de `stack/`. |
@@ -89,6 +90,7 @@ Tape `/gm:<skill>` dans Claude Code. Les skills se chaînent — un flux Drupal 
 /gm:ticket         # digère le ticket Mantis en brief
 /gm:drupal         # implémente en s'appuyant sur le brief + le code existant
 /gm:review         # verdict severity-ranked sur le diff
+/gm:changelog      # consigne le changement dans CHANGELOG-<N>.x.md (+ UPGRADE si rupture)
 /gm:merge-request  # ouvre la MR GitLab (Draft) liée au ticket
 ```
 
@@ -256,6 +258,9 @@ claude-skills/
     ├── wordpress/SKILL.md   # point d'entrée : charge stack/wordpress/MAIN.md (dev)
     ├── docker-devops/SKILL.md
     ├── review/SKILL.md      # générique : détecte la stack → charge stack/<x>/MAIN.md (review)
+    ├── changelog/
+    │   ├── SKILL.md         # mise à jour, --format, --init (rattrapage), --release
+    │   └── references/      # format des fichiers (format.md) + surface publique par stack (public-surface.md)
     ├── merge-request/SKILL.md
     ├── merge-review/SKILL.md
     ├── security/SKILL.md    # générique : détecte la stack → charge stack/<x>/MAIN.md (security)
