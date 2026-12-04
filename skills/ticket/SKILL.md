@@ -1,6 +1,6 @@
 ---
 name: ticket
-description: "Loads and digests a Mantis ticket (or a pasted ticket) into a focused development brief — the goal, what to look at in the codebase, constraints, and acceptance criteria — so the context is in memory before a stack-specific dev session (Drupal, Vue, Laravel, Python/Django, WordPress…). Tuned for a Mantis + GitLab workflow; also runs unattended in agent mode."
+description: "Loads and digests a Mantis ticket (or a pasted ticket) into a focused development brief — the goal, what to look at in the codebase, constraints, and acceptance criteria — so the context is in memory before a stack-specific dev session (Drupal, Symfony, Vue, Laravel, Python/Django, WordPress…). Tuned for a Mantis + GitLab workflow; also runs unattended in agent mode."
 when_to_use: "Use before starting work on a ticketed change — « prépare le ticket 12345 », « charge le ticket », « on attaque le #12345 », a Mantis URL, or a branch name like fix/12345-slug — or when the user invokes /gm:ticket. Not for rewriting or qualifying a ticket into a private Mantis note (use /gm:ticket-refine), nor for questions about Mantis in general."
 argument-hint: "<mantis-id | url | branche>"
 allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/scripts/mantis-issue.sh *)
