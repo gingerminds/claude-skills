@@ -15,6 +15,8 @@ Entry point for Symfony specifics (Form 2: split folder), API Platform included.
 
 Load only the relevant nature(s), not all four — that's what keeps each run focused.
 
+A **Sylius** project is detected as `sylius`, not `symfony`: its own dispatcher `${CLAUDE_PLUGIN_ROOT}/stack/sylius/MAIN.md` loads these files first, then the Sylius layer.
+
 Cross-stack resources (stack-independent): `${CLAUDE_PLUGIN_ROOT}/shared/runner.md`, `${CLAUDE_PLUGIN_ROOT}/shared/stack-detect.md`.
 
 All paths are anchored on `${CLAUDE_PLUGIN_ROOT}` (the plugin install dir) so they resolve identically however this file was loaded.

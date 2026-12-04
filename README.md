@@ -18,6 +18,7 @@ Collection de skills maison pour [Claude Code](https://claude.com/claude-code), 
 | `angular` | `/gm:angular` | Expertise frontend Angular — composants standalone, RxJS, injection de dépendances, signals, formulaires réactifs. |
 | `laravel` | `/gm:laravel` | Expertise backend Laravel — Eloquent, migrations, form requests, services, queues, events, tests. |
 | `symfony` | `/gm:symfony` | Expertise Symfony 6.4/7/8, back et front — services, Doctrine, voters, Messenger, API Platform, Twig, AssetMapper/Encore, Stimulus, Symfony UX ; Rector, PHP-CS-Fixer, phpcs, PHPStan niveau 8. |
+| `sylius` | `/gm:sylius` | Expertise Sylius 1.x/2.x, par-dessus `symfony` — surcharges de ressources, order processors, promotions, canaux, state machines, template events / Twig hooks, grids, API, plugins. |
 | `django` | `/gm:django` | Expertise backend Django — apps, modèles, ORM, migrations, DRF, forms/serializers, tests. |
 | `python` | `/gm:python` | Expertise Python générique (hors framework web) — packaging, typing, structure, erreurs, tests. |
 | `wordpress` | `/gm:wordpress` | Expertise WordPress — hooks, plugin/thème custom, APIs data WP, CPT, i18n, sécurité (nonces, capabilities, escaping). |
@@ -241,6 +242,7 @@ claude-skills/
 │   ├── vue/
 │   │   └── MAIN.md          # Forme 1 : fichier unique sectionné (## core / dev / review / security / nuxt4-migration / swiper-migration)
 │   ├── symfony/             # Forme 2 (API Platform inclus) : MAIN.md + core / dev / review / security / archi
+│   ├── sylius/              # Forme 2, couche par-dessus symfony/ : son MAIN.md charge d'abord les fichiers Symfony
 │   ├── react/
 │   │   └── MAIN.md
 │   └── angular/
@@ -254,6 +256,7 @@ claude-skills/
     ├── angular/SKILL.md     # point d'entrée : charge stack/angular/MAIN.md (dev)
     ├── laravel/SKILL.md     # point d'entrée : charge stack/laravel/MAIN.md (dev)
     ├── symfony/SKILL.md     # point d'entrée : charge stack/symfony/MAIN.md (dev)
+    ├── sylius/SKILL.md      # point d'entrée : charge stack/sylius/MAIN.md (dev, par-dessus stack/symfony)
     ├── django/SKILL.md      # point d'entrée : charge stack/django/MAIN.md (dev)
     ├── python/SKILL.md      # point d'entrée : charge stack/python/MAIN.md (dev)
     ├── wordpress/SKILL.md   # point d'entrée : charge stack/wordpress/MAIN.md (dev)

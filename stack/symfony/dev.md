@@ -1,6 +1,6 @@
 # Symfony — dev
 
-Development knowledge for Symfony 6.4 / 7.x / 8.x, back and front, API Platform included. Assumes `core.md` is already loaded (version line, quality toolchain, translation, cache vocabulary). Consumed by `/gm:symfony`.
+Development knowledge for Symfony 6.4 / 7.x / 8.x, back and front, API Platform included. Assumes `core.md` is already loaded (version line, quality toolchain, translation, cache vocabulary). Consumed by `/gm:symfony` (and by `/gm:sylius` through its dispatcher).
 
 ## Architecture mindset
 

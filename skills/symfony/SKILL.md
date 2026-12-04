@@ -1,11 +1,13 @@
 ---
 name: symfony
-description: Guides Symfony 6.4/7/8 development, back and front — services, Doctrine, forms, security voters, events, Messenger, API Platform, Twig, AssetMapper/Encore, Stimulus and Symfony UX — with the house quality toolchain (Rector, PHP-CS-Fixer, phpcs, PHPStan level 8). Use when implementing or reviewing Symfony or API Platform code, controllers, services, entities, API resources, Twig templates, or when the user asks for Symfony expertise.
+description: Guides Symfony 6.4/7/8 development, back and front — services, Doctrine, forms, security voters, events, Messenger, API Platform, Twig, AssetMapper/Encore, Stimulus and Symfony UX — with the house quality toolchain (Rector, PHP-CS-Fixer, phpcs, PHPStan level 8). Use when implementing or reviewing Symfony or API Platform code, controllers, services, entities, API resources, Twig templates, or when the user asks for Symfony expertise. Not for a Sylius project (use /gm:sylius).
 ---
 
 # Symfony Expert
 
 Entry point for Symfony development, back and front, API Platform included. This skill carries the **workflow**; the Symfony knowledge itself lives in the shared stack resource so `/gm:review`, `/gm:security` and this skill draw from one source.
+
+A **Sylius** project (`sylius/sylius` or `sylius/core-bundle` in `composer.json`) goes to **`/gm:sylius`**, which builds on this same knowledge plus the Sylius layer.
 
 ## Load the Symfony knowledge
 
