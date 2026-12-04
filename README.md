@@ -100,8 +100,6 @@ Pour documenter l'infrastructure d'un projet (qui héberge quoi, quelles machine
 
 Pour la non-régression visuelle, `/gm:visual-regression` met en place et fait tourner des tests Playwright (baselines committées comparées au code courant), ou compare directement deux URLs live sans baseline — utile pour auditer une migration/refonte contre l'ancien site encore accessible.
 
-### Préparer son poste pour `/gm:checklist-quality-audit`
-
 ## Structure
 
 ```
