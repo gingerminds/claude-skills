@@ -1,6 +1,6 @@
 # Evals de déclenchement des skills gm
 
-Suite de 16 cas (`trigger-*` : le skill doit se déclencher ; `negative-*` : il ne doit pas).
+Suite de 19 cas (`trigger-*` : le skill doit se déclencher ; `negative-*` : il ne doit pas).
 Chaque cas = `prompt.md` (prompt en français) + `graders/<skill>.md` (grader `tool_used` sur l'outil `Skill`).
 
 Lancement (via `bash -c`, le `claude` de zsh est encapsulé) :
