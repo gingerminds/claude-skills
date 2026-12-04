@@ -7,7 +7,7 @@ Everything written into these files is in **French**. Symbols, code, paths, comm
 | File | Content | Kept |
 |---|---|---|
 | `CHANGELOG.md` | index: links to every CHANGELOG and UPGRADE file | always |
-| `CHANGELOG-<N>.x.md` | every version `N.y.z`, newest first; `[Non publié]` only in the current major's file | **all** |
+| `CHANGELOG-<N>.x.md` | every version `N.y.z`, newest first; `[Non publié]` only in the current major's file | the **6 latest** majors |
 | `UPGRADE-<N>.x.md` | actions to update to `N.0` and inside `N.x` | the **6 latest** majors |
 
 The **current major** is the major of the latest released version (latest version tag, else the latest dated section); `0` before `1.0.0` or without any version. `[Non publié]` and the `Non publié` UPGRADE notes always go to the current major's files; `--release` of a new major moves them (SKILL.md, Release).
@@ -30,7 +30,7 @@ et le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 - [Vers la version 1](UPGRADE-1.x.md)
 ```
 
-Majors newest first, `— en cours` on the current one. Only the files that exist are listed (a pruned UPGRADE file leaves the list; no `## Notes de mise à jour` when there is none). The index holds no entry.
+Majors newest first, `— en cours` on the current one. Only the files that exist are listed (a pruned file leaves the list; no `## Notes de mise à jour` when there is none). The index holds no entry.
 
 ## CHANGELOG-<N>.x.md
 
