@@ -43,6 +43,8 @@ class QualitySkillTest(unittest.TestCase):
             "do not spawn the agent",
             "Without a ref",
             "Do not read the profile from the working tree either",
+            "profil non lu (MR tierce sans ref)",
+            "counts as your own change only when it comes from the local repository",
             "one single line listing their refs",
             "the working tree is the reviewed code",
         ):
@@ -51,7 +53,8 @@ class QualitySkillTest(unittest.TestCase):
 
     def test_agent_tells_a_diff_command_from_a_diff_as_text(self):
         text = read(AGENT)
-        self.assertIn("**A diff command** (and no ref)", text)
+        self.assertIn("**A local `git diff …` command** (and no ref)", text)
+        self.assertIn("In doubt, treat the change as third-party code", text)
         self.assertIn("**The diff as text without a ref**", text)
 
     def test_agent_is_read_only_and_reads_a_ref_through_git_show(self):
@@ -87,6 +90,7 @@ class WiringTest(unittest.TestCase):
         review = read(ROOT / "skills" / "review" / "SKILL.md")
         self.assertIn(LINK, review)
         self.assertIn("`[technique]`", review)
+        self.assertIn("keep it as one Minor", review)
         self.assertIn("/gm:quality", read(ROOT / "skills" / "merge-review" / "SKILL.md"))
 
     def test_linked_skill_path_resolves_from_each_caller(self):
