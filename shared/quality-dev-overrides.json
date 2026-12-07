@@ -1,0 +1,15 @@
+{
+  "_comment": "Refs of the Notion checklist forced in or out of the dev rules, with the reason. The base selection is the Build phase, minus server-only rows. Only refs and reasons are stored here, never the rule texts.",
+  "include": {},
+  "exclude": {
+    "14": "server configuration",
+    "16": "server configuration",
+    "18": "server configuration",
+    "20": "server configuration",
+    "33": "team process",
+    "78": "editorial contribution",
+    "102": "editorial contribution",
+    "104": "editorial contribution",
+    "136": "team process"
+  }
+}

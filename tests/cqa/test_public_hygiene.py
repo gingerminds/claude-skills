@@ -13,7 +13,7 @@ from cqa.secrets import scan_tree
 ROOT = Path(__file__).resolve().parents[2]
 PLUGIN_JSON = ROOT / ".claude-plugin" / "plugin.json"
 MARKETPLACE_JSON = ROOT / ".claude-plugin" / "marketplace.json"
-EXPECTED_VERSION = "0.21.0"
+EXPECTED_VERSION = "0.22.0"
 NEW_SKILL = "/gm:checklist-quality-audit"
 
 SCOPE = [
@@ -25,6 +25,8 @@ SCOPE = [
     "scripts/cqa_notion.py",
     "scripts/cqa_plan.py",
     "scripts/cqa_ssh_ro.py",
+    "scripts/cqa_devrules.py",
+    "shared/quality-dev-overrides.json",
     "scripts/cqa-toolbox.sh",
     "scripts/cqa-keepawake.sh",
     "tests/cqa",
@@ -44,6 +46,8 @@ CONTENT_SCOPE = [
     "agents/cqa-fixer.md",
     "agents/cqa-fix-reviewer.md",
     "agents/cqa-importer.md",
+    "agents/quality-checker.md",
+    "skills/quality",
     "skills/technical-architecture",
     "README.md",
 ]
