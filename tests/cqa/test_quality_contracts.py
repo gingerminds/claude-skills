@@ -57,6 +57,9 @@ class QualitySkillTest(unittest.TestCase):
         self.assertIn("**A local `git diff …` command** (and no ref)", text)
         self.assertIn("In doubt, treat the change as third-party code", text)
         self.assertIn("only if the reviewed branch is the one already checked out", text)
+        self.assertIn("git rev-parse --abbrev-ref HEAD", text)
+        self.assertNotIn("ask for a ref", text)
+        self.assertIn("you cannot ask the caller for a ref", text)
         self.assertIn("**The diff as text without a ref**", text)
 
     def test_agent_is_read_only_and_reads_a_ref_through_git_show(self):
