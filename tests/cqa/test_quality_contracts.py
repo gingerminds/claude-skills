@@ -44,6 +44,7 @@ class QualitySkillTest(unittest.TestCase):
             "Without a ref",
             "Do not read the profile from the working tree either",
             "profil non lu (MR tierce sans ref)",
+            "In doubt, treat the change as third-party code",
             "counts as your own change only when it comes from the local repository",
             "one single line listing their refs",
             "the working tree is the reviewed code",
@@ -55,6 +56,7 @@ class QualitySkillTest(unittest.TestCase):
         text = read(AGENT)
         self.assertIn("**A local `git diff …` command** (and no ref)", text)
         self.assertIn("In doubt, treat the change as third-party code", text)
+        self.assertIn("only if the reviewed branch is the one already checked out", text)
         self.assertIn("**The diff as text without a ref**", text)
 
     def test_agent_is_read_only_and_reads_a_ref_through_git_show(self):
