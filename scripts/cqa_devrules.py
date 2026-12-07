@@ -63,9 +63,15 @@ def refresh(path: Path, client=None) -> dict:
     return cache
 
 
-def current_key() -> str:
-    """Return the cache key of the current plugin overrides and template."""
+def current_key() -> Optional[str]:
+    """Return the cache key of the current plugin overrides and template.
+
+    None when GM_CQA_REFERENCE is unset: the key is then not compared, the age alone decides
+    (the template cannot be reread anyway).
+    """
     reference = os.environ.get("GM_CQA_REFERENCE", "").strip()
+    if not reference:
+        return None
     return devrules.cache_key(devrules.load_overrides(OVERRIDES), reference)
 
 

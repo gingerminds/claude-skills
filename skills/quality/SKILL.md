@@ -49,7 +49,7 @@ Type : extranet
    python3 "${CLAUDE_SKILL_DIR}/../../scripts/cqa_devrules.py" show --stack <laravel|drupal|vue|nuxt|wordpress|autre> --scope <F|B|FB> [--without-category "SEO / GEO"]
    ```
 
-   The script uses a local cache (`~/.cache/gm/`, 7 days) and rereads Notion when it is stale (`NOTION_TOKEN` and `GM_CQA_REFERENCE`, the variables of the audit). `react`, `angular`, `python`, `django` have no techno of their own in the template: pass `autre`, which keeps only the generic rules, and say so. Exit 3 (no cache, Notion unreachable): say « règles de la checklist indisponibles (NOTION_TOKEN / GM_CQA_REFERENCE) », go on without them, never block the task.
+   The script uses a local cache (`~/.cache/gm/`, 7 days) and rereads Notion when it is stale (`NOTION_TOKEN` and `GM_CQA_REFERENCE`, the variables of the audit). `react`, `angular`, `python`, `django` have no techno of their own in the template: pass `autre`, which keeps only the generic rules, and say so. Exit 3 (no cache, Notion unreachable) or a command refused by a read-only guard (a subagent may not be allowed to run `python3`): say « règles de la checklist indisponibles (NOTION_TOKEN / GM_CQA_REFERENCE) », go on without them, never block the task.
 3. **Narrow down.** Keep the rules this task can actually affect (a CSS tweak does not pull the password policy; a new public form pulls validation, anti-brute-force, escaping, labels). 5 to 15 rules, never the whole list.
 4. **Output**, in French, kept in context for the rest of the session. Bloquantes first, each tied to the concrete spot of the task:
 
@@ -70,7 +70,8 @@ Audit the diff in an isolated context.
 1. Determine the diff as `/gm:review` does (named diff, branch against its base, working tree) and the changed files.
 2. Reuse the `context` block, or compute it from the diff (steps 1 to 3 above), with `--json` to give the agent the rules.
 3. Spawn the **`quality-checker`** subagent (`gm:quality-checker`) with: the diff command, the changed files, the stack and scope, and the applicable rules (ref and title). Without subagents, follow `agents/quality-checker.md` inline.
-   When the change to audit is not the checked-out branch (a merge request of someone else), give the agent the diff text itself and say so, so that no rule is judged on the wrong code.
+   When the change to audit is not the checked-out branch (a merge request of someone else), also give the agent the **ref** of the change (fetched head of the MR) and the diff, and say so: the agent then reads the surrounding code and the profile with `git show <ref>:<path>`, never from the working tree, so that no rule is judged on the wrong code.
+   The rules always come from this skill (step 2), never from the agent: a read-only guard may forbid it to run the script.
 4. Relay its report. Called from `/gm:review` or `/gm:merge-review`, hand the findings back instead.
 
 A rule is never marked conforme without having read the code that satisfies it.

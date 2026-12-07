@@ -54,6 +54,12 @@ class OverridesTest(unittest.TestCase):
             bad.write_text("{")
             self.assertEqual(devrules.load_overrides(bad), {"include": {}, "exclude": {}})
 
+    def test_non_ascii_digits_in_a_ref_are_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "o.json"
+            path.write_text(json.dumps({"exclude": {"\u00b2": "x", "14": "y"}}))
+            self.assertEqual(devrules.load_overrides(path)["exclude"], {14: "y"})
+
     def test_shipped_file_parses(self):
         shipped = Path(__file__).resolve().parents[2] / "shared" / "quality-dev-overrides.json"
         self.assertTrue(devrules.load_overrides(shipped)["exclude"])
@@ -99,6 +105,11 @@ class SelectTest(unittest.TestCase):
     def test_rule_without_techno_applies_to_every_stack(self):
         rules = [devrules.slim(row(9, technos=[]))]
         self.assertEqual(len(devrules.select(rules, "Laravel")), 1)
+        self.assertEqual(len(devrules.select(rules, None)), 1)
+
+    def test_techno_names_compare_without_case_or_accents(self):
+        rules = [devrules.slim(row(8, technos=["WordPress", "Laravel", "Drupal", "NUXT"]))]
+        self.assertEqual(len(devrules.select(rules, "Wordpress")), 1)
         self.assertEqual(len(devrules.select(rules, None)), 1)
 
     def test_techno_for(self):

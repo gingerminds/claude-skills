@@ -141,6 +141,19 @@ class ShowTest(unittest.TestCase):
         self.assertFalse(devrules.is_fresh(cache, 1, key="k2"))
 
 
+class MissingReferenceTest(unittest.TestCase):
+    def test_cache_age_alone_decides_when_the_reference_is_unset(self):
+        env = Env(self)
+        env.run(["show", "--stack", "vue"], FakeClient([page(1)]))
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("GM_CQA_REFERENCE", None)
+            os.environ.pop("NOTION_TOKEN", None)
+            code, out, err = env.run(["show", "--stack", "vue"])
+        self.assertEqual(code, 0)
+        self.assertIn("CQ-1 ", out)
+        self.assertEqual(err, "")
+
+
 class RefreshTest(unittest.TestCase):
     def test_refresh_prints_the_count(self):
         env = Env(self)

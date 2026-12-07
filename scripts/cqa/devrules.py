@@ -43,7 +43,7 @@ def load_overrides(path: Path) -> dict:
     for kind in result:
         entries = data.get(kind) if isinstance(data, dict) else None
         if isinstance(entries, dict):
-            result[kind] = {int(ref): str(why) for ref, why in entries.items() if str(ref).isdigit()}
+            result[kind] = {int(ref): str(why) for ref, why in entries.items() if str(ref).isascii() and str(ref).isdecimal()}
     return result
 
 
@@ -138,9 +138,9 @@ def select(
         # No techno listed means the rule applies to every stack, as in the audit.
         if technos:
             if techno is None:
-                if not set(KNOWN_TECHNOS) <= technos:
+                if not {fold(name) for name in KNOWN_TECHNOS} <= {fold(name) for name in technos}:
                     continue
-            elif techno not in technos:
+            elif fold(techno) not in {fold(name) for name in technos}:
                 continue
         if not wanted & set(rule.get("sections") or []):
             continue
