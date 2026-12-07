@@ -41,6 +41,9 @@ class QualitySkillTest(unittest.TestCase):
         text = read(AGENT)
         self.assertIn("tools: Read, Grep, Glob, Bash\n", text)
         self.assertIn("git show <ref>:<path>", text)
+        self.assertIn("never run `cqa_devrules.py` yourself", text)
+        self.assertNotIn("you may try", text)
+        self.assertIn("mark ⚠️ incertain", text)
 
     def test_no_session_start_hook_for_the_checklist(self):
         hooks = ROOT / "hooks" / "hooks.json"
