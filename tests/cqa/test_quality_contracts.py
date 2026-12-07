@@ -37,6 +37,23 @@ class QualitySkillTest(unittest.TestCase):
         self.assertIn("docs/quality-profile.md", read(QUALITY))
         self.assertNotIn(".gm/quality-profile", read(QUALITY))
 
+    def test_skill_covers_the_cases_of_the_diff_given_to_the_agent(self):
+        text = read(QUALITY)
+        for phrase in (
+            "do not spawn the agent",
+            "Without a ref",
+            "Do not read the profile from the working tree either",
+            "one single line listing their refs",
+            "the working tree is the reviewed code",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, text)
+
+    def test_agent_tells_a_diff_command_from_a_diff_as_text(self):
+        text = read(AGENT)
+        self.assertIn("**A diff command** (and no ref)", text)
+        self.assertIn("**The diff as text without a ref**", text)
+
     def test_agent_is_read_only_and_reads_a_ref_through_git_show(self):
         text = read(AGENT)
         self.assertIn("tools: Read, Grep, Glob, Bash\n", text)
