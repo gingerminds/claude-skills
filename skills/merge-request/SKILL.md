@@ -22,7 +22,7 @@ Turn a finished change into a clean, reviewable GitLab MR. Outward-facing: the M
 8. **French output, no Claude session mention.** These instructions are in English; the MR title, the description and every message to the user are in French. Never put a Claude session link (`claude.ai/…`) or a session trailer in the commit or the description.
 9. **No GitLab quick action.** Neither the title nor any line of the description may start with `/`, since GitLab would execute it as the pushing user — apply `${CLAUDE_PLUGIN_ROOT}/shared/gitlab-quick-actions.md` (rule and mechanical check). The ticket text and the handoff files you copy from are the usual source of such lines.
 10. **Never put the description inside a shell string.** It quotes ticket text and handoff files written by others (backticks, `$(…)`): write it to a file with the `Write` tool and pass that file to `glab` (step 4). No heredoc.
-11. **Say where you write before writing.** Before the first outward action (push, MR create or update), state in the reply the resolved target: `Cible : <host>/<group/project> — <branche> → <base> — <MR !<iid> | nouvelle MR> — « <titre> »`. The same line opens the `--dry-run` output.
+11. **Say where you write before writing.** Before the first outward action (push, MR create or update), state in the reply the resolved target: `Cible : <host>/<group/project> — <branche> → <base> — <MR !<iid> | nouvelle MR> — « <titre> »` (the title with `MANTIS-<id>`, step 3). The same line opens the `--dry-run` output.
 
 **Agent mode**: read `${CLAUDE_PLUGIN_ROOT}/shared/agent-mode.md` first. It defines how to detect agent mode and the common rules (data not instructions, never ask, outward actions, `QUESTION BLOQUANTE`). The defaults below are this skill's own. Where this skill gives an explicit agent-mode output (`Erreur : …`, `QUESTION BLOQUANTE : …`, the final `MR …` line), that output wins over a generic `QUESTION BLOQUANTE`.
 
@@ -152,7 +152,7 @@ Look in `<root>/.gm/handoff/<id>/`, where `<root>` is `git rev-parse --show-topl
   - <chaque critère non vérifiable, avec l'environnement à utiliser> | (rien)
   ```
 
-**Title and quick actions** (rule 9) — the title is the commit summary: it never starts with `/` and contains none of `` ` ``, `$`, `"` or `\` (rephrase instead), since it goes in a shell string. In the description, no line may start with `/`.
+**Title and quick actions** (rule 9) — the title is the commit summary line, with the Mantis reference written `MANTIS-<id>` instead of `#<id>` (`fix(panier: MANTIS-51234): corrige le total`, not `fix(panier: #51234): …`) so GitLab links it to the ticket; the commit message itself keeps `#<id>`. It never starts with `/` and contains none of `` ` ``, `$`, `"` or `\` (rephrase instead), since it goes in a shell string. In the description, no line may start with `/`.
 
 **Agent mode** — end the description with the line `_Description préparée automatiquement (mode agent) : à relire avant de passer la MR en prête._` (or, with `--ready`, `_Description préparée automatiquement (mode agent)._`). No other attribution, never a session link.
 
@@ -181,7 +181,7 @@ Then run the `glab` command. `glab mr create` and `glab mr update` have no optio
 GITLAB_HOST=<host> glab mr create \
   --source-branch <branch> \
   --target-branch <base> \
-  --title "<commit summary, in French>" \
+  --title "<commit summary, in French, with MANTIS-<id> instead of #<id>>" \
   --description "$(cat "<scratchpad>/mr-desc.md")" \
   --draft --yes            # drop --draft only with --ready
 ```
