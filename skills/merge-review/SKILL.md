@@ -86,9 +86,9 @@ Apply the **`gm:review` dimensions** — Correctness, Security, Performance & ca
 - **Contenu** — Does the diff deliver what the ticket asks, end to end? Root cause vs symptom. This is `gm:review` Correctness, judged against the loaded ticket.
 - **Forme** — Commit & MR hygiene:
   - **Atomic commits** — one logical change per commit; flag mixed-concern commits.
-  - **Conventional commits** — `type(scope: #ticket): summary`.
+  - **Conventional commits** — first line `type(scope: #<id>): summary`, `type` ∈ fix / feat / refactor / chore, 72 characters at most. Not for the plugin's own CQA fix MRs (title `Checklist PRE-MEL : correctifs (…)`, commits `type(<alias> CQ-n): …`), which follow `skills/checklist-quality-audit/references/fix.md`.
   - **Ticket number required in every commit.** If missing, the author can add the Mantis ref as an MR comment; with no Mantis attached at all it's tolerated but should be rare — flag it either way.
-  - MR title convention, real ticket link, description complete (Contexte / Cause racine / Correctif / Vérification), branch `feature|fix/<id>-slug` (flag a `feat/` prefix — the branch convention is `feature/`), ticket id without leading zeros (`#51234`, not `#0051234`), staging scoped (no stray files).
+  - MR title: same shape and 72-character limit as a commit's first line, summary in French (`fix(panier: #51234): corrige le total du panier`; flag `fix(panier) résumé (#51234)`), real ticket link, description complete (Contexte / Cause racine / Correctif / Vérification), branch `feature|fix/<id>-slug` (flag a `feat/` prefix — the branch convention is `feature/`), ticket id without leading zeros (`#51234`, not `#0051234`), staging scoped (no stray files).
 - **Langue** — Two registers, never mixed:
   - **French** — the MR title/description and your review note (team language).
   - **English** — all code: identifiers, code comments, docblocks, and (per the loaded stack, e.g. Drupal) user-facing strings through the translation API (`t()`). Non-English code or comments → raise a comment tagged **« à revoir »** at **Minor** — *non-blocking for the verdict*, and proposed to the user rather than posted (see Publish).

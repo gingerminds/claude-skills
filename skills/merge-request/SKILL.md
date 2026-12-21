@@ -71,7 +71,7 @@ This run's arguments: `$ARGUMENTS`
 
 ## 2. Commit
 
-One focused commit (skipped when there is nothing to commit, see step 1.5). Message convention (match the repo's history):
+One focused commit (skipped when there is nothing to commit, see step 1.5). Message convention, whatever shape the repo's history uses (the history may only suggest the scope names):
 
 ```
 type(scope: #<id>): <imperative summary>
@@ -79,7 +79,7 @@ type(scope: #<id>): <imperative summary>
 <body: what was wrong, the root cause, and what the fix does — wrapped ~72 cols>
 ```
 
-`type` ∈ fix / feat / refactor / chore — this is the **commit type**, `feat` stays `feat` here (only the *branch* prefix is `feature/`). `#<id>` is the bare Mantis id without leading zeros (`#51234`, not `#0051234`). No session trailer. Verify the staged set before committing:
+`type` ∈ fix / feat / refactor / chore — this is the **commit type**, `feat` stays `feat` here (only the *branch* prefix is `feature/`). `#<id>` is the bare Mantis id without leading zeros (`#51234`, not `#0051234`). The first line is **72 characters at most**: if longer, shorten the summary, never the `type(scope: #<id>): ` prefix. No session trailer. Verify the staged set before committing:
 
 ```bash
 git diff --cached --name-only   # must contain only the intended files
@@ -152,13 +152,19 @@ Look in `<root>/.gm/handoff/<id>/`, where `<root>` is `git rev-parse --show-topl
   - <chaque critère non vérifiable, avec l'environnement à utiliser> | (rien)
   ```
 
-**Title and quick actions** (rule 9) — the title is the commit summary: it never starts with `/` and contains none of `` ` ``, `$`, `"` or `\` (rephrase instead), since it goes in a shell string. In the description, no line may start with `/`.
+**Title and quick actions** (rule 9) — the title has the shape of the commit's first line, summary in French, 72 characters at most: `type(scope: #<id>): <résumé>`, e.g. `fix(panier: #51234): corrige le total du panier` — never the ticket at the end (`(#51234)`), never another shape copied from the repo's history. Too long: shorten the summary, keep the prefix. It never starts with `/` and contains none of `` ` ``, `$`, `"` or `\` (rephrase instead). In the description, no line may start with `/`.
+
+New MR only: write the title to `<scratchpad>/mr-title.txt` with the `Write` tool and check it now, before the `Cible : …` line and the push. Only the output matters (the line always exits 0; `command grep` is the system grep, which sees a trailing `\r`, unlike a shell wrapper): it must print nothing — `KO` for an empty or multi-line file, then the title if it is out of format, then the title if it is over 72 characters. Otherwise rewrite the title and check again, in manual use and agent mode alike — never show the `Cible : …` line, push or create the MR with a title that fails:
+
+```bash
+[ "$(command grep -c '' "<scratchpad>/mr-title.txt")" = 1 ] || echo "KO : une seule ligne attendue"; command grep -vxE '(fix|feat|refactor|chore)\([^[:space:]():#]+: #[1-9][0-9]*\): [^[:space:]](.*[^[:space:]])?' "<scratchpad>/mr-title.txt"; LC_ALL=C.UTF-8 command grep -E '^.{73}' "<scratchpad>/mr-title.txt"; true
+```
 
 **Agent mode** — end the description with the line `_Description préparée automatiquement (mode agent) : à relire avant de passer la MR en prête._` (or, with `--ready`, `_Description préparée automatiquement (mode agent)._`). No other attribution, never a session link.
 
 ## 4. Push and create or update the MR
 
-Not in `--dry-run` (see step 5). Before the push, state the `Cible : …` line (rule 11) in the reply.
+Not in `--dry-run` (see step 5). Before the push, state the `Cible : …` line (rule 11) in the reply, with the title checked in step 3.
 
 Visual change, manual use (step 1.6): after the `Cible : …` line, upload the screenshots as `shared/visual-evidence.md` says and fill **Rendu avant / après** before writing the description file; purge the screenshots folder only once the MR shows them.
 
@@ -181,7 +187,7 @@ Then run the `glab` command. `glab mr create` and `glab mr update` have no optio
 GITLAB_HOST=<host> glab mr create \
   --source-branch <branch> \
   --target-branch <base> \
-  --title "<commit summary, in French>" \
+  --title "$(cat "<scratchpad>/mr-title.txt")" \
   --description "$(cat "<scratchpad>/mr-desc.md")" \
   --draft --yes            # drop --draft only with --ready
 ```
@@ -198,13 +204,13 @@ Use only the flags shown (critical rule 4): no `--push`, no `--fill`, no other f
 
 ## 5. `--dry-run` output
 
-Write the description to `<scratchpad>/mr-desc.md` and run the quick-action check as in step 4 (both stay local, nothing is published). Show, in French, and stop:
+Write and check the title as in step 3 (new MR), write the description to `<scratchpad>/mr-desc.md` and run the quick-action check as in step 4 (all stay local, nothing is published). Show, in French, and stop:
 
 1. the `Cible : …` line (rule 11), with `<MR !<iid> | nouvelle MR>` as `glab mr list` found it;
 2. the branch (existing, or the one that would be created) and the base branch;
 3. the files that would be committed and the commit message (or `aucun commit : <raison>`);
    - visual change (step 1.6): the views that would need before/after screenshots;
-4. the exact `git push` and `glab` command that would run: `glab mr create` with `--draft` (without it under `--ready`), or `glab mr update` with neither `--draft` nor `--ready` (only `--ready` under `--ready`);
+4. for a new MR, the title it would use, as checked; then the exact `git push` and `glab` command that would run: `glab mr create` with `--draft` (without it under `--ready`), or `glab mr update` with neither `--draft` nor `--ready` (only `--ready` under `--ready`);
 5. the full description, enriched sections included;
 6. which `.gm/handoff/<id>/` files were found, used or skipped.
 
