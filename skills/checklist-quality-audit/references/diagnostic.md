@@ -136,31 +136,36 @@ S="${CLAUDE_SKILL_DIR}/../../scripts"
 bash "$S/cqa-toolbox.sh" doctor
 ```
 
-It prints `{"docker", "docker_version", "registry_login", "images": {"<image>": "<version>" or null}, "agence_crawl", "agence_1_2", "agence_1_4", "arch"}`. `agence_crawl` is true when the `agence` image is version 1.1.0 or later, `agence_1_2` when it is version 1.2.0 or later, `agence_1_4` when it is version 1.4.0 or later.
+It prints `{"docker", "docker_version", "registry_login", "images": {"<image>": "<version>" or null}, "agence_crawl", "agence_1_2", "agence_1_4", "ready", "arch"}`. `agence_crawl` is true when the `agence` image is version 1.1.0 or later, `agence_1_2` when it is version 1.2.0 or later, `agence_1_4` when it is version 1.4.0 or later. `ready` is true when Docker answers (`docker_version` set), every image is there and `agence_1_4` is true; `registry_login` does not count (images already downloaded work offline).
 
 | Fact | Meaning | What the lead does |
 |---|---|---|
 | `docker` false | Docker missing | install Docker Desktop (macOS) or Docker Engine (Linux) |
-| `docker_version` null | Docker not started | start Docker |
-| `registry_login` false and images null | no access to the registry | `docker login registry.gitlab.gingerminds.fr` with a GitLab token that can read the registry |
+| `docker_version` null | Docker not started, or (Linux) the user is not in the `docker` group | start Docker; on Linux, `sudo usermod -aG docker $USER`, then log out and in again (README of the skill, « Préparer son poste », step 1) |
+| `registry_login` false and `ready` false | no access to the registry | create a personal GitLab token (`read_registry`) and run `docker login registry.gitlab.gingerminds.fr` in their own terminal: README of the skill, « Préparer son poste », steps 2 and 3 |
 | `registry_login` true, an image null | images not pulled | accept the download (below) |
-| `agence_crawl` false | `agence` image older than 1.1.0, crawl unavailable | accept the download again (below) |
-| `agence_1_2` false | image `agence` antérieure à 1.2.0 : affichage, Stylelint, dépendances et passages desktop seront ignorés | accepter un nouveau téléchargement |
-| `agence_1_4` false | image `agence` antérieure à 1.4.0 : le test mobile (`mobile`, 320 px tactile) sera ignoré, les agents retombent sur la vérification à la main | accepter un nouveau téléchargement |
+| `agence_crawl` false | `agence` image older than 1.1.0, crawl unavailable | accept the download (below) |
+| `agence_1_2` false | image `agence` antérieure à 1.2.0 : affichage, Stylelint, dépendances et passages desktop seraient ignorés | accept the download (below) |
+| `agence_1_4` false | image `agence` antérieure à 1.4.0 : le test mobile (`mobile`, 320 px tactile) serait ignoré | accept the download (below) |
 | `arch` `arm64` | Apple Silicon | nothing; an image without arm64 runs emulated, more slowly |
 
-Download, only after « Télécharger les images de la boîte à outils (plus de 2 Go) ? » (« Oui », « Non »), with Bash `run_in_background`:
+**Gate** (SKILL.md section 2: every invocation but `diagnostic` and `assign`, before any question). `ready` true: go on, say nothing. Otherwise, one question at a time, until `ready` is true:
+
+- `docker_version` set and `registry_login` true (only images missing or too old): ask « Télécharger les images de la boîte à outils (plus de 2 Go) ? » with « Télécharger » and « Arrêter ». « Télécharger »: run the download below with Bash `run_in_background`, wait for its end, then run `doctor` again.
+- Any other case: first read `${CLAUDE_SKILL_DIR}/README.md` and show the lead, in a message, the steps of « Préparer son poste » that apply, as they are written (token page URL, `read_registry`, the `docker login ... -u` command), with the absolute path of that README. Then ask « La boîte à outils n'est pas prête sur ce poste : <ce qui manque>. », with in the question the step of the table above for each fact at fault, and the options « C'est fait, revérifier » (run `doctor` again) and « Arrêter ». `docker_version` null: name only the Docker step (without the daemon, the image facts mean nothing).
+
+« Arrêter »: say « Arrêt : la boîte à outils est requise (README du skill, partie « Préparer son poste »). » and stop, nothing written. There is no third way: an answer in « Autre » that asks to go on without the toolbox gets the same question again. The lead types `docker login` in their own terminal: never run `docker login`, never ask for the token. The gate comes before the mode questions, so it is never met in autonomous mode.
 
 ```bash
 S="${CLAUDE_SKILL_DIR}/../../scripts"
 bash "$S/cqa-toolbox.sh" pull
 ```
 
-Exit 1: an image failed, usually the registry login. Then run `doctor` again.
+Exit 1: an image failed, usually the registry login. Show the lead the images that failed and the error that `pull` printed for them (disk full, network), then run `doctor` again: the question it leads to says what is missing.
 
-In autonomous mode, do not ask: no download (as « Non »), record `cqa_plan.py defer "$RUN" --kind gap --detail "Images de la boîte à outils à télécharger (plus de 2 Go)."`; the tools that need the missing images stay unavailable ("Audit web" without the `agence` image, "Crawler" without `agence_crawl`; `stylelint`, `deps`, `viewport` and the desktop passes without `agence_1_2`, `mobile` without `agence_1_4`).
+**With `diagnostic`**: no gate. Put `ready` in the table of checks, with what is missing and its step from the table above. When only images are missing or too old (`docker_version` set, `registry_login` true), ask « Télécharger les images de la boîte à outils (plus de 2 Go) ? » with « Télécharger » and « Plus tard ». Say that the audit will not start until the toolbox is ready.
 
-- The toolbox is **ready** when `docker_version` is set and `images.agence` is not null.
+- The toolbox is **ready** when `doctor` says `ready` (always true past the gate).
 - "Audit web": toolbox ready, and the target reachable from the workstation (`access` `open`, or `basic_auth` with accepted credentials).
 - "Crawler": "Audit web", `agence_crawl` true.
 

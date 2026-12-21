@@ -43,6 +43,8 @@ Arguments: `$ARGUMENTS` (through the `/gm:cqa` alias, the alias gives them).
 - `--dry-run`: everything except the Notion writes, stored as `dry_run`. Section 4 does not ask the Notion consent. Section 7 asks nothing and section 8 skips its Notion steps (apply, page comment); the synthesis and the final scan still run. The scripts enforce it (`apply` and `comment-page` exit 2 while `dry_run` is true; the fix plan has its own consent, section 12): every invocation that can write, the assignment included, writes its own `dry_run` in `context.json`, true or false.
 - Anything else: show `/gm:checklist-quality-audit [diagnostic | assign | rerun | recette | fix] [--phase "MEL J0"] [--category "<catégorie>"] [--context <fichier>] [--dry-run]` and stop.
 
+**Toolbox gate.** For every invocation except `diagnostic` and `assign` (the full audit with or without options, `rerun`, `recette` and `fix`), before anything else (before section 3, 10, 11 or 12, a resumed run included), read `references/diagnostic.md` and run the gate of its section 6. Nothing goes on while `ready` is false: no audit runs without the toolbox, in either mode. Not with `diagnostic` (section 5 reports the toolbox) nor `assign` (it measures nothing).
+
 ## 3. Resume
 
 ```bash
@@ -224,7 +226,7 @@ RUN="<run_dir>"
 python3 "$S/cqa_plan.py" probes "$RUN"
 ```
 
-2. Start the toolbox in the background (Bash with `run_in_background`), with the credentials inline only when the session holds the Basic Auth credentials. Toolbox not ready: mark each tool skipped with `cqa_plan.py skip` instead (`references/lots.md`).
+2. Start the toolbox in the background (Bash with `run_in_background`), with the credentials inline only when the session holds the Basic Auth credentials.
 
 ```bash
 S="${CLAUDE_SKILL_DIR}/../../scripts"
@@ -550,7 +552,7 @@ python3 "$S/cqa_plan.py" rerun-candidates "$RUN"
 It prints `{"candidates", "lots", "tools", "estimate_min", "notes"}`. `tools` lists the tools already relaunched since the findings (their results are newer), not the tools to relaunch. Each candidate has a `ref`, its `lot` (null when no lot can take the row: it cannot be rerun, say so), its `reasons` (`cause_levee`, `outil_relance`, `code_modifie`, `lead`) and their `details`. Show the `notes` too.
 
 6. Present before anything is dispatched, in French: the rows grouped by reason (ref, title, detail), the lots, the tools already relaunched (`tools`), the estimated time (`estimate_min` minutes), then ask which tools to relaunch before the rows are judged again (for example viewport and `mobile` after a front fix, lighthouse after a performance fix; crawl only when the site changed). Offer `mobile` only when `agence_1_4` is true (diagnostic of step 3), and `mobile-followup` only when the run holds `scenarios-followup.json`: it plays the scenarios of the first round again, as they were written (a rerun asks for no new scenario: it has no follow-up). Offer `stylelint` and `deps` only when the run has no `tools/<tool>/result.json` for them and `agence_1_2` is true (diagnostic of step 3): a run made with a toolbox before 1.2 never ran them. Never offer them when they already ran: they read the commit at `repos[].audited_sha`, so relaunching them reads the same commit and is useless. Their results describe `repos[].audited_sha`, so the rule of the auditor still holds: when the repo HEAD differs from `audited_sha`, CQ-40, CQ-66 and CQ-113 are checked again on the current files, not judged from them. When the lead names `stylelint` or `deps` and a WordPress repo (`stack` `wordpress`) of the run is without `third_party_paths`, before the relaunch run `python3 "$S/cqa_plan.py" wp-plugins "$RUN"` (the `context.json` of the run already exists) and ask « Plugins maison à analyser ? » with the rules of `references/context.md`, section 6.1.1 (the lead is present: this is part of the interactive part of the rerun, before « Lancer »); write the plugins left unchecked into `repos[].third_party_paths` of their repo in `context.json`, then run `context "$RUN" --check`. No plugin found: no question. Ask « Lancer cette relance ? » with « Lancer », « Modifier la liste » and « Annuler ». « Modifier la liste »: the lead removes refs (drop them from the list) or adds some in « Autre » (run the command again with `--refs CQ-12,CQ-40`, which adds them with the reason `lead`), then present again. « Annuler »: stop, nothing is written to Notion (the snapshot stays). Once the list is accepted (« Lancer »), ask the two launch questions of section 4, step 7, one at a time, and overwrite `mode` and `notion_write` in `context.json`: this invocation's answers rule sections 7 and 8, whatever an earlier invocation stored. Then, when `mode` is `autonome`, show the departure notice (`references/context.md`, section 8) before step 7: the rerun asks nothing more until its end. Interactive mode: show nothing.
-7. Start the workstation inhibitor as at the beginning of section 6 and stop it on every path that ends the rerun. Then relaunch the tools the lead named in step 6 (`stylelint` and `deps` follow the same rule as step 6: only when the run has no result for them, `agence_1_2` is true and the lead named them, after the plugins question when it applies; one call each, credentials inline only when the session holds the Basic Auth credentials). Each call rewrites `tools/manifest.json`. A relaunch that does not end `ok` or `not_applicable` keeps the previous good result of the tool: the launcher says so on stderr, and the attempt is in `tools/<tool>/result-last-attempt.json` and under `last_attempt` in the manifest. Tell the lead, in French, which tool kept its previous result and why. Toolbox not ready: `cqa_plan.py skip` for the tools that have no `ok` or `not_applicable` result yet (`skip` itself keeps such a result and writes the skip in `tools/<tool>/result-last-attempt.json`), and say so.
+7. Start the workstation inhibitor as at the beginning of section 6 and stop it on every path that ends the rerun. Then relaunch the tools the lead named in step 6 (`stylelint` and `deps` follow the same rule as step 6: only when the run has no result for them, `agence_1_2` is true and the lead named them, after the plugins question when it applies; one call each, credentials inline only when the session holds the Basic Auth credentials). Each call rewrites `tools/manifest.json`. A relaunch that does not end `ok` or `not_applicable` keeps the previous good result of the tool: the launcher says so on stderr, and the attempt is in `tools/<tool>/result-last-attempt.json` and under `last_attempt` in the manifest. Tell the lead, in French, which tool kept its previous result and why.
 
 ```bash
 S="${CLAUDE_SKILL_DIR}/../../scripts"
@@ -800,19 +802,7 @@ git -C "<path>" config --get commit.gpgSign
 
 `true`: say « Les commits du repo <repo> sont signés (commit.gpgSign) : la signature doit fonctionner sans saisie (agent déjà déverrouillé), sinon les commits du fixer échoueront. »
 
-Toolbox, for the checks of the changed files and the guard (`references/fix.md`, sections 7 and 9):
-
-```bash
-S="${CLAUDE_SKILL_DIR}/../../scripts"
-bash "$S/cqa-toolbox.sh" doctor
-```
-
-`docker` false or `docker_version` null: the checks run with the host's binaries, else are declared not run; say so. `check` never downloads an image (`--pull never`): a missing image counts as unavailable. With Docker running and `images.agence`, `images.gitleaks`, `images.nginx` or `images.varnish` null (the last two come with toolbox 1.3.0), ask before any pass « Télécharger l'image de la boîte à outils ? » with « Télécharger » and « Continuer sans ». « Télécharger »: run the download below with Bash `run_in_background` and wait for its end before `open` (step 3); exit 1 (an image failed, usually the registry login, `references/diagnostic.md`, section 6): run `doctor` again and say what is still missing. « Continuer sans »: without `agence`, the syntax checks fall back to the host's binaries, else are declared not run, and stylelint is not run; without `nginx` or `varnish`, their checks are not run; without `gitleaks`, `guard` runs the home rules alone and says so in its `note`; the merge requests say so.
-
-```bash
-S="${CLAUDE_SKILL_DIR}/../../scripts"
-bash "$S/cqa-toolbox.sh" pull
-```
+Toolbox, for the checks of the changed files and the guard (`references/fix.md`, sections 7 and 9): the toolbox gate (section 2) ran at the start of the pass, so Docker answers and `images.agence`, `images.gitleaks`, `images.nginx` and `images.varnish` are set. `check` never downloads an image (`--pull never`).
 
 Check commands of the project (install, build, lint, test), one call for all the repos, once the toolbox is settled. They are read from the CI (`.gitlab-ci.yml`, converted offline in the toolbox image), then from the manifests of the folders the CI does not cover. Nothing is run here, and a CI job that uses a secret, a service, Docker, a trigger or a deployment is never kept. It writes `fix/commands.json` and prints `{"repos": {"<repo>": {"commands", "notes"}}, "images": [<image>]}`: `commands` are `{"name", "dir", "image", "kind", "command", "env", "source", "private"}` (`kind` being `install`, `build`, `lint` or `test`), `notes` say in French what was left out or not read, and why, and `images` are the images of those commands that the local Docker lacks. `open` carries the commands of each repo into `fix/state.json` (`check_commands`, an empty list without the file).
 

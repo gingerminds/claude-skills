@@ -23,8 +23,8 @@ TOOLS = [
 ]
 
 TOOL_ACTIONS = {
-    "Audit web": "docker login + pull de la boîte à outils",
-    "Crawler": "boîte à outils 1.1 ou plus (docker pull)",
+    "Audit web": "boîte à outils prête et préprod accessible depuis le poste",
+    "Crawler": "boîte à outils prête et préprod accessible depuis le poste",
     "SSH serveur": "alias SSH vers la préprod",
     "BDD": "CLI de l'application accessible en SSH",
     "Navigateur": "Claude in Chrome connecté",
