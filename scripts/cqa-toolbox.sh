@@ -616,7 +616,7 @@ cmd_all() {
 }
 
 cmd_pull() {
-  local name ref failed=0
+  local name ref failed=0 registry="${GM_CQA_REGISTRY:-$DEFAULT_REGISTRY}"
   require_docker
   for name in "${IMAGES[@]}"; do
     ref="$(image_ref "$name")"
@@ -628,7 +628,7 @@ cmd_pull() {
   done
   if [ "$failed" -ne 0 ]; then
     say "Au moins une image n'a pas été téléchargée. Connexion au registre requise ?"
-    say "Lancez : docker login ${GM_CQA_REGISTRY:-$DEFAULT_REGISTRY}"
+    say "Lancez : docker login ${registry%%/*}"
     return 1
   fi
 }
@@ -678,6 +678,8 @@ for index in range(0, len(facts), 3):
         images[name] = label if label and label != "<no value>" else "unknown"
 agence = images.get("agence")
 match = re.fullmatch(r"(\d+)\.(\d+)\.\d+", agence or "")
+# Keep in sync with agence_supports_1_4.
+agence_1_4 = bool(match) and (int(match[1]), int(match[2])) >= (1, 4)
 report = {
     "docker": docker_ok == "1",
     "docker_version": version or None,
@@ -686,8 +688,8 @@ report = {
     "agence_crawl": bool(match) and (int(match[1]), int(match[2])) >= (1, 1),
     # Keep in sync with agence_supports_1_2.
     "agence_1_2": bool(match) and (int(match[1]), int(match[2])) >= (1, 2),
-    # Keep in sync with agence_supports_1_4.
-    "agence_1_4": bool(match) and (int(match[1]), int(match[2])) >= (1, 4),
+    "agence_1_4": agence_1_4,
+    "ready": bool(version) and all(v is not None for v in images.values()) and agence_1_4,
     "arch": arch,
 }
 print(json.dumps(report, indent=2, ensure_ascii=False))
