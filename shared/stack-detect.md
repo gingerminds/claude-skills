@@ -9,6 +9,7 @@ The generic skills (`review`, `security`, `merge-review`…) stay **stack-agnost
 | `composer.json` contains `drupal/core*` | **drupal** |
 | `composer.json` contains `roots/wordpress`, `johnpbloch/wordpress` or `wpackagist-plugin/*` / `wpackagist-theme/*`, or a `wp-content/` tree | **wordpress** |
 | `composer.json` contains `laravel/framework` | **laravel** |
+| `composer.json` contains `sylius/sylius` or `sylius/core-bundle`, or `"type": "sylius-plugin"` | **sylius** |
 | `composer.json` contains `symfony/framework-bundle` | **symfony** (API Platform included) |
 | `composer.json` with no CMS/framework | php (generic) — no `stack/` resource |
 | `package.json` `dependencies`/`devDependencies` has the key `vue` and/or `nuxt` (or the legacy `nuxt3`) | **vue** |
@@ -18,13 +19,14 @@ The generic skills (`review`, `security`, `merge-review`…) stay **stack-agnost
 | `manage.py`, or `django` in `requirements*.txt` / `pyproject.toml` | **django** |
 | `pyproject.toml` / `requirements*.txt` with no django | **python** |
 
-Resolution order matters: test **drupal** before **symfony** (Drupal core embeds Symfony components), **laravel** and **symfony** before the generic `php`, and **django** before **python** (django is a Python web subset). Actually read the files (`composer.json`, `package.json`, `pyproject.toml`) — don't guess from the repo name.
+Resolution order matters: test **drupal** before **symfony** (Drupal core embeds Symfony components), **sylius** before **symfony** (Sylius requires `symfony/framework-bundle`), **laravel** and **symfony** before the generic `php`, and **django** before **python** (django is a Python web subset). Actually read the files (`composer.json`, `package.json`, `pyproject.toml`) — don't guess from the repo name.
 
 For `package.json`, parse it as JSON and check `react`, `react-dom`, `@angular/core`, `vue`, `nuxt` as **exact keys** under `dependencies`/`devDependencies` — never grep the raw file content for the string. A substring/grep match produces false positives (`preact` contains `react`, a `vue-*`-prefixed unrelated package doesn't imply Vue on its own). A Nuxt-only project may list only `nuxt` with no direct `vue` entry (Vue ships transitively) — either key alone is enough to call it **vue**.
 
 ## Loading rule
 
 - **One stack detected** → load its entry point `${CLAUDE_PLUGIN_ROOT}/stack/<stack>/MAIN.md`, stating the **nature** the caller needs (`core` + `dev` | `review` | `security`). `MAIN.md` routes to the right content, whatever its form (single sectioned file or split folder).
+- **Sylius** counts as **one** stack: `stack/sylius/MAIN.md` loads the Symfony files itself, then the Sylius layer — don't also load `stack/symfony/MAIN.md`.
 - **Multiple stacks** (Drupal + Vue monorepo, a theme with a JS pipeline…) → load each, or ask the user which one governs when the change's scope is ambiguous.
 - **Generic `php` / `js`** (a `composer.json`/`package.json` with no CMS or known framework) → there is **no `stack/php` or `stack/js` resource**; treat exactly like *no known stack* below — never attempt to `Read` a non-existent `MAIN.md`.
 - **No known stack** → stay generic, load no `stack/` resource, and say so.
@@ -44,6 +46,7 @@ Naming principle: **stack name == dev skill name == `stack/<stack>/` folder**. T
 | angular | `/gm:angular` |
 | laravel | `/gm:laravel` |
 | symfony | `/gm:symfony` |
+| sylius | `/gm:sylius` |
 | django | `/gm:django` |
 | python | `/gm:python` |
 | php (generic) | — none: generic dev discipline |
