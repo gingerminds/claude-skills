@@ -3761,6 +3761,16 @@ class ToolboxGateTest(unittest.TestCase):
         self.assertNotIn("indisponible sur le poste", _text(REFERENCES / "lots.md"))
         self.assertNotIn("toolbox not ready", _text(REFERENCES / "lots.md").lower())
 
+    def test_readme_walks_through_the_registry_token(self):
+        readme = _text(SKILL_DIR / "README.md")
+        prep = readme[readme.index("## Préparer son poste"):readme.index("## Limiter à une catégorie")]
+        for needle in ("https://gitlab.gingerminds.fr/-/user_settings/personal_access_tokens",
+                       "`read_registry`", "docker login registry.gitlab.gingerminds.fr -u",
+                       "/gm:cqa diagnostic", "stored unencrypted", "expir", "`gm/docker-images`"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, prep)
+        self.assertNotIn("Vaultwarden", prep[prep.index("Boîte à outils Docker"):])
+
 
 class MobileInstructionsTest(unittest.TestCase):
     """The mobile emulation tool of the toolbox 1.4: gate, routing, agents, follow-up, rerun."""
