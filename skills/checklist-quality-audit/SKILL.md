@@ -43,7 +43,7 @@ Arguments: `$ARGUMENTS` (through the `/gm:cqa` alias, the alias gives them).
 - `--dry-run`: everything except the Notion writes, stored as `dry_run`. Section 4 does not ask the Notion consent. Section 7 asks nothing and section 8 skips its Notion steps (apply, page comment); the synthesis and the final scan still run. The scripts enforce it (`apply` and `comment-page` exit 2 while `dry_run` is true; the fix plan has its own consent, section 12): every invocation that can write, the assignment included, writes its own `dry_run` in `context.json`, true or false.
 - Anything else: show `/gm:checklist-quality-audit [diagnostic | assign | rerun | recette | fix] [--phase "MEL J0"] [--category "<catégorie>"] [--context <fichier>] [--dry-run]` and stop.
 
-**Toolbox gate.** With no argument, `rerun`, `recette` and `fix`, before anything else (before section 3, 10, 11 or 12, a resumed run included), read `references/diagnostic.md` and run the gate of its section 6. Nothing goes on while `ready` is false: no audit runs without the toolbox, in either mode. Not with `diagnostic` (section 5 reports the toolbox) nor `assign` (it measures nothing).
+**Toolbox gate.** For every invocation except `diagnostic` and `assign` (the full audit with or without options, `rerun`, `recette` and `fix`), before anything else (before section 3, 10, 11 or 12, a resumed run included), read `references/diagnostic.md` and run the gate of its section 6. Nothing goes on while `ready` is false: no audit runs without the toolbox, in either mode. Not with `diagnostic` (section 5 reports the toolbox) nor `assign` (it measures nothing).
 
 ## 3. Resume
 

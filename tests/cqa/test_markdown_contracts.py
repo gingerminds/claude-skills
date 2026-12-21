@@ -3741,8 +3741,9 @@ class ToolboxGateTest(unittest.TestCase):
     def test_the_gate_runs_first_and_spares_diagnostic_and_assign(self):
         args = _section(_text(SKILL), "2. Arguments")
         rule = args[args.index("**Toolbox gate.**"):]
-        for needle in ("`rerun`", "`recette`", "`fix`", "a resumed run included",
-                       "`references/diagnostic.md`", "`diagnostic`", "`assign`"):
+        for needle in ("every invocation except `diagnostic` and `assign`", "with or without options",
+                       "`rerun`", "`recette`", "`fix`", "a resumed run included",
+                       "`references/diagnostic.md`"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, rule)
 
@@ -3761,12 +3762,23 @@ class ToolboxGateTest(unittest.TestCase):
         self.assertNotIn("indisponible sur le poste", _text(REFERENCES / "lots.md"))
         self.assertNotIn("toolbox not ready", _text(REFERENCES / "lots.md").lower())
 
+    def test_the_gate_names_the_right_step_for_every_fact(self):
+        toolbox = _section(_text(REFERENCES / "diagnostic.md"),
+                           "6. Toolbox (tools \"Audit web\" and \"Crawler\")")
+        for needle in ("| `registry_login` false and `ready` false |",
+                       "`docker_version` null: name only the Docker step",
+                       "`docker` group", "`${CLAUDE_SKILL_DIR}/README.md`", "as they are written",
+                       "the images that failed"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, toolbox)
+
     def test_readme_walks_through_the_registry_token(self):
         readme = _text(SKILL_DIR / "README.md")
         prep = readme[readme.index("## Préparer son poste"):readme.index("## Limiter à une catégorie")]
         for needle in ("https://gitlab.gingerminds.fr/-/user_settings/personal_access_tokens",
                        "`read_registry`", "docker login registry.gitlab.gingerminds.fr -u",
-                       "/gm:cqa diagnostic", "stored unencrypted", "expir", "`gm/docker-images`"):
+                       "/gm:cqa diagnostic", "stored unencrypted", "expir", "`gm/docker-images`",
+                       "usermod -aG docker"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, prep)
         self.assertNotIn("Vaultwarden", prep[prep.index("Boîte à outils Docker"):])

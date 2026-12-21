@@ -141,8 +141,8 @@ It prints `{"docker", "docker_version", "registry_login", "images": {"<image>": 
 | Fact | Meaning | What the lead does |
 |---|---|---|
 | `docker` false | Docker missing | install Docker Desktop (macOS) or Docker Engine (Linux) |
-| `docker_version` null | Docker not started | start Docker |
-| `registry_login` false and an image null | no access to the registry | create a personal GitLab token (`read_registry`) and run `docker login registry.gitlab.gingerminds.fr` in their own terminal: README of the skill, « Préparer son poste », steps 2 and 3 |
+| `docker_version` null | Docker not started, or (Linux) the user is not in the `docker` group | start Docker; on Linux, `sudo usermod -aG docker $USER`, then log out and in again (README of the skill, « Préparer son poste », step 1) |
+| `registry_login` false and `ready` false | no access to the registry | create a personal GitLab token (`read_registry`) and run `docker login registry.gitlab.gingerminds.fr` in their own terminal: README of the skill, « Préparer son poste », steps 2 and 3 |
 | `registry_login` true, an image null | images not pulled | accept the download (below) |
 | `agence_crawl` false | `agence` image older than 1.1.0, crawl unavailable | accept the download (below) |
 | `agence_1_2` false | image `agence` antérieure à 1.2.0 : affichage, Stylelint, dépendances et passages desktop seraient ignorés | accept the download (below) |
@@ -152,7 +152,7 @@ It prints `{"docker", "docker_version", "registry_login", "images": {"<image>": 
 **Gate** (SKILL.md section 2: every invocation but `diagnostic` and `assign`, before any question). `ready` true: go on, say nothing. Otherwise, one question at a time, until `ready` is true:
 
 - `docker_version` set and `registry_login` true (only images missing or too old): ask « Télécharger les images de la boîte à outils (plus de 2 Go) ? » with « Télécharger » and « Arrêter ». « Télécharger »: run the download below with Bash `run_in_background`, wait for its end, then run `doctor` again.
-- Any other case: ask « La boîte à outils n'est pas prête sur ce poste : <ce qui manque>. », with in the question the step of the table above for each fact at fault, and the options « C'est fait, revérifier » (run `doctor` again) and « Arrêter ».
+- Any other case: first read `${CLAUDE_SKILL_DIR}/README.md` and show the lead, in a message, the steps of « Préparer son poste » that apply, as they are written (token page URL, `read_registry`, the `docker login ... -u` command), with the absolute path of that README. Then ask « La boîte à outils n'est pas prête sur ce poste : <ce qui manque>. », with in the question the step of the table above for each fact at fault, and the options « C'est fait, revérifier » (run `doctor` again) and « Arrêter ». `docker_version` null: name only the Docker step (without the daemon, the image facts mean nothing).
 
 « Arrêter »: say « Arrêt : la boîte à outils est requise (README du skill, partie « Préparer son poste »). » and stop, nothing written. There is no third way: an answer in « Autre » that asks to go on without the toolbox gets the same question again. The lead types `docker login` in their own terminal: never run `docker login`, never ask for the token. The gate comes before the mode questions, so it is never met in autonomous mode.
 
@@ -161,7 +161,7 @@ S="${CLAUDE_SKILL_DIR}/../../scripts"
 bash "$S/cqa-toolbox.sh" pull
 ```
 
-Exit 1: an image failed, usually the registry login. Run `doctor` again: the question it leads to says what is missing.
+Exit 1: an image failed, usually the registry login. Show the lead the images that failed and the error that `pull` printed for them (disk full, network), then run `doctor` again: the question it leads to says what is missing.
 
 **With `diagnostic`**: no gate. Put `ready` in the table of checks, with what is missing and its step from the table above. When only images are missing or too old (`docker_version` set, `registry_login` true), ask « Télécharger les images de la boîte à outils (plus de 2 Go) ? » with « Télécharger » and « Plus tard ». Say that the audit will not start until the toolbox is ready.
 
