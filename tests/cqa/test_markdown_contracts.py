@@ -665,12 +665,6 @@ class SkillTest(unittest.TestCase):
         self.assertIn("Invoked as a recette, open it with `rerun-start \"$RUN\" --recette`", end)
         self.assertIn("one opened with `rerun-start --recette`", _section(text, "3. Resume"))
 
-    def test_skip_keeps_a_good_result_and_the_rerun_says_so(self):
-        rerun = _section(_text(SKILL), "10. Rerun")
-        self.assertIn("`skip` itself keeps such a result and writes the skip in "
-                      "`tools/<tool>/result-last-attempt.json`", rerun)
-        self.assertNotIn("`skip` would replace its `result.json`", rerun)
-
     def test_the_synthesis_applies_the_consent_so_the_rebuild_is_optional(self):
         text = _text(SKILL)
         plan = _section(text, "7. Plan and confirmation")
@@ -744,7 +738,6 @@ class SkillTest(unittest.TestCase):
         repos = _section(diagnostic, "1. Repos (tool \"Code\")")
         deployed = _section(diagnostic, "2. Deployed commit and alignment (launch condition)")
         runner = _section(diagnostic, "3. Runner (tool \"CLI local\")")
-        toolbox = _section(diagnostic, "6. Toolbox (tools \"Audit web\" and \"Crawler\")")
         for label, text, default in (
             ("repos", repos, "go on with the current state"),
             ("folder", deployed, "record `null` unless there is exactly one candidate"),
@@ -753,12 +746,10 @@ class SkillTest(unittest.TestCase):
             ("behind", deployed, "go on as with « Lancer quand même »"),
             ("not found", deployed, "store `aligned` false"),
             ("runner", runner, "go on as with « Continuer sans »"),
-            ("toolbox", toolbox, "no download"),
         ):
             with self.subTest(question=label):
                 self.assertIn(default, text)
-        for label, text in (("repos", repos), ("deployed", deployed), ("runner", runner),
-                            ("toolbox", toolbox)):
+        for label, text in (("repos", repos), ("deployed", deployed), ("runner", runner)):
             with self.subTest(section=label):
                 self.assertIn("In autonomous mode, do not ask", text)
                 self.assertIn('defer "$RUN" --kind gap', text)
@@ -2536,7 +2527,7 @@ class FixSectionTest(unittest.TestCase):
             ("cqa_plan.py", "project"), ("cqa_plan.py", "runs"), ("cqa_plan.py", "context"),
             ("cqa_plan.py", "defer"), ("cqa_plan.py", "deferred"), ("cqa_notion.py", "rows"),
             ("cqa_notion.py", "fix-plan"), ("cqa_notion.py", "apply"),
-            ("cqa-toolbox.sh", "doctor"), ("cqa-toolbox.sh", "pull"), ("cqa_plan.py", "wp-plugins"),
+            ("cqa_plan.py", "wp-plugins"),
         ):
             with self.subTest(call=call):
                 self.assertIn(call, calls)
@@ -2596,9 +2587,6 @@ class FixSectionTest(unittest.TestCase):
             'cqa_fix.py" stack-core "$RUN" --repo <repo>',
             "« Cœur WordPress pour les sous-agents ? »",
             "commit.gpgSign",
-            'cqa-toolbox.sh" doctor',
-            "« Télécharger l'image de la boîte à outils ? »",
-            'cqa-toolbox.sh" pull',
             'cqa_plan.py" wp-plugins "$RUN"',
             "« Plugins maison à analyser ? »",
             'cqa_fix.py" candidates',
@@ -2687,13 +2675,14 @@ class FixSectionTest(unittest.TestCase):
         self.assertIn("drop", end[:end.index("« Publier les branches maintenant ? »")])
 
     def test_toolbox_image_is_never_pulled_during_a_pass(self):
-        """R19: the agence image is downloaded before any pass, or the checks go without it."""
-        for needle in ("« Télécharger l'image de la boîte à outils ? »", "« Télécharger »",
-                       "« Continuer sans »", "`--pull never`"):
+        """R19: the toolbox gate (section 2) provides the images before any pass."""
+        for needle in ("`--pull never`", "the toolbox gate (section 2)"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, self.section)
-        self.assertLess(self.section.index('cqa-toolbox.sh" pull'),
-                        self.section.index('cqa_fix.py" open'))
+        for absent in ("« Continuer sans »: without `agence`", "host's binaries",
+                       "« Télécharger l'image de la boîte à outils ? »"):
+            with self.subTest(absent=absent):
+                self.assertNotIn(absent, self.section)
 
     def test_correction_attempts_are_counted_per_row(self):
         """R22: 5.f repeats while a row with a problem has not had its correction attempt."""
@@ -3436,8 +3425,6 @@ class FixProjectCommandsTest(unittest.TestCase):
                        "never a failure"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, self.diagnostic)
-        self.assertLess(self.diagnostic.index('cqa-toolbox.sh" pull'),
-                        self.diagnostic.index('cqa_fix.py" commands'))
         self.assertLess(self.diagnostic.index('cqa_fix.py" commands'),
                         self.diagnostic.index('cqa-toolbox.sh" pull-image'))
         self.assertNotIn("(a command to remove)", self.diagnostic)
@@ -3748,6 +3735,33 @@ UNION_SENTENCE = "union of the `lots` of the follow-ups that succeeded"
 NEEDS_SCENARIOS = "Missing scenario results: `needs_scenarios`"
 
 
+class ToolboxGateTest(unittest.TestCase):
+    """No run but diagnostic and assign starts until the toolbox is ready."""
+
+    def test_the_gate_runs_first_and_spares_diagnostic_and_assign(self):
+        args = _section(_text(SKILL), "2. Arguments")
+        rule = args[args.index("**Toolbox gate.**"):]
+        for needle in ("`rerun`", "`recette`", "`fix`", "a resumed run included",
+                       "`references/diagnostic.md`", "`diagnostic`", "`assign`"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, rule)
+
+    def test_the_gate_offers_no_way_around(self):
+        toolbox = _section(_text(REFERENCES / "diagnostic.md"),
+                           "6. Toolbox (tools \"Audit web\" and \"Crawler\")")
+        for needle in ("`ready`", "« La boîte à outils n'est pas prête sur ce poste : <ce qui manque>. »",
+                       "« C'est fait, revérifier »", "« Arrêter »",
+                       "« Télécharger les images de la boîte à outils (plus de 2 Go) ? »",
+                       "« Télécharger »", "« Plus tard »", "Préparer son poste",
+                       "gets the same question again", "never run `docker login`"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, toolbox)
+        self.assertNotIn("no download", toolbox)
+        self.assertNotIn("Toolbox not ready", _text(SKILL))
+        self.assertNotIn("indisponible sur le poste", _text(REFERENCES / "lots.md"))
+        self.assertNotIn("toolbox not ready", _text(REFERENCES / "lots.md").lower())
+
+
 class MobileInstructionsTest(unittest.TestCase):
     """The mobile emulation tool of the toolbox 1.4: gate, routing, agents, follow-up, rerun."""
 
@@ -3798,9 +3812,7 @@ class MobileInstructionsTest(unittest.TestCase):
     def test_lots_lists_mobile_among_the_tools_of_the_toolbox(self):
         lots = _text(REFERENCES / "lots.md")
         launched = lots[lots.index("- It runs `http`") : lots.index("- The launcher reads")]
-        skipped = lots[lots.index("Do it for `http`") :].splitlines()[0]
-        for text in (launched, skipped):
-            self.assertIn("`viewport`, `mobile`, `nu`", text)
+        self.assertIn("`viewport`, `mobile`, `nu`", launched)
 
     def test_agents_read_the_mobile_tool(self):
         for path in (AUDITOR, BROWSER):
@@ -4231,8 +4243,7 @@ class FrozenEvidenceContract(unittest.TestCase):
         sec10 = _text(SKILL)
         sec10 = sec10[sec10.index("## 10. Rerun"):]
         step7 = sec10[sec10.index("\n7. "):sec10.index("\n8. ")]
-        for needle in ("keeps the previous good result", "result-last-attempt.json", "`last_attempt`",
-                       "no `ok` or `not_applicable` result yet"):
+        for needle in ("keeps the previous good result", "result-last-attempt.json", "`last_attempt`"):
             self.assertIn(needle, step7)
         lots = _text(REFERENCES / "lots.md")
         for needle in ("tools/<tool>.prev", "result-last-attempt.json", "`last_attempt`",

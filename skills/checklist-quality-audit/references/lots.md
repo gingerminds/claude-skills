@@ -80,16 +80,6 @@ GM_AUDIT_AUTH_USER='<identifiant>' GM_AUDIT_AUTH_PASS='<mot de passe>' bash "$S/
 
 `run` returns the code of the tool (3: target unreachable or 401) and does not update the manifest: once the last one has ended, run `cqa_plan.py manifest "$RUN"` again. The toolbox counts as finished then. Without any `tools/` folder, launch `all` as above.
 
-Toolbox not ready: no collection. Record each tool as skipped, so that the sub-agents and the synthesis know why:
-
-```bash
-S="${CLAUDE_SKILL_DIR}/../../scripts"
-RUN="<run_dir>"
-python3 "$S/cqa_plan.py" skip "$RUN" lighthouse "boîte à outils indisponible sur le poste"
-```
-
-Do it for `http`, `gitleaks`, `assets`, `stylelint`, `deps`, `lighthouse`, `lighthouse-desktop`, `a11y`, `viewport`, `mobile`, `nu`, `yellowlab`, `yellowlab-desktop`, `testssl`, `redocly`, `schemathesis` and `crawl`.
-
 ## 3. Dispatch
 
 Sub-agent types: `gm:cqa-auditor` (code, tools, server) and `gm:cqa-browser` (browser). Prompt, exactly, then extra sentences on the same line:
@@ -113,7 +103,7 @@ A sub-agent returns 10 lines at most: relay to the lead one short French line pe
 
 1. `server` first when there is one (always `gm:cqa-auditor`), with the `code-*` lots whose `needs_toolbox` is false: 4 sub-agents at most at once. Dispatch this first batch. A lot every row of which is in `document_refs` (`documents` equal to `rows`) is not dispatched, in any batch: its findings are in `findings/context-docs.json`, and `validate` says so (section 5).
 2. The `browser-*` lots whose `needs_session` is false, one at a time, once the `server` lot is done (its `facts/server.json` serves the mixed rows): `gm:cqa-browser`, or the fallback of `references/browser.md`. A browser lot may run beside code lots, within the limit of 4. Then the login pause (`references/browser.md`), then the `browser-*-session` lots (`needs_session: true`), one at a time. Only the `-session` lots wait for the login.
-3. The `-outils` lots once the toolbox has finished (its background task notified you), whatever its exit code. Toolbox not ready: dispatch them with the others; they read the skipped results and give `unknown` for those parts. `browser-*-outils` lots follow the browser rules, and those whose `needs_session` is true run after the login pause.
+3. The `-outils` lots once the toolbox has finished (its background task notified you), whatever its exit code. `browser-*-outils` lots follow the browser rules, and those whose `needs_session` is true run after the login pause.
 4. In autonomous mode (`mode` is `autonome`) the lots whose `needs_session` is true (back-office, test accounts) are held: not dispatched during the run, with no login pause. They are dispatched at the end of the audit as normal first-round lots, once the lead has logged in or declined (`references/browser.md`, SKILL.md section 8, step 5); in a rerun or a recette their kept rows join the rerun of SKILL.md section 8, step 5 instead (`Rerun:` line), never as first-round lots. A refusal of the guard (also one a sub-agent reports in its return: one `defer --kind ssh_refused --refs <its refs> --detail "<commande> Impact : <impact>"` each), a deviation, a disconnected Chrome or any question never stops the run: `cqa_plan.py defer` sets it aside and the rows stay `unknown` (SKILL.md, section 6), then the lead settles it at the end (section 8, step 5).
 5. Before each wave, recheck the target and SSH, and before each browser lot call `tabs_context_mcp` (SKILL.md, section 6).
 6. When resuming, skip every lot whose first-round file already passes `validate`.
@@ -160,7 +150,7 @@ GM_AUDIT_AUTH_USER='<identifiant>' GM_AUDIT_AUTH_PASS='<mot de passe>' bash "$S/
 ```
 
 - Exit 0: the answers are in `tools/http-followup/`; this follow-up succeeded and its `lots` are relaunched below.
-- Exit other than 0 (3: target unreachable or 401), or toolbox not ready: this follow-up did not succeed.
+- Exit other than 0 (3: target unreachable or 401): this follow-up did not succeed.
 
 ### Scenarios
 
