@@ -1878,7 +1878,7 @@ class DoctorTest(LauncherCase):
         report = self.doctor()
         self.assertEqual(
             {"docker", "docker_version", "registry_login", "images", "agence_crawl", "agence_1_2",
-             "agence_1_4", "arch"},
+             "agence_1_4", "ready", "arch"},
             set(report),
         )
         self.assertIs(True, report["docker"])
@@ -1887,6 +1887,7 @@ class DoctorTest(LauncherCase):
         self.assertIs(True, report["agence_crawl"])
         self.assertIs(True, report["agence_1_2"])
         self.assertIs(True, report["agence_1_4"])
+        self.assertIs(True, report["ready"])
         self.assertIn(report["arch"], ("amd64", "arm64"))
         self.assertEqual(IMAGES, list(report["images"]))
         self.assertEqual({"1.4.0"}, set(report["images"].values()))
@@ -1934,9 +1935,19 @@ class DoctorTest(LauncherCase):
         self.assertIs(False, self.doctor(CQA_STUB_MISSING="agence")["agence_1_4"])
         self.assertEqual(
             {"docker", "docker_version", "registry_login", "images", "agence_crawl", "agence_1_2",
-             "agence_1_4", "arch"},
+             "agence_1_4", "ready", "arch"},
             set(self.doctor()),
         )
+
+    def test_ready_needs_docker_every_image_and_toolbox_1_4(self):
+        self.assertIs(True, self.doctor()["ready"])
+        self.assertIs(True, self.doctor(CQA_STUB_NO_LOGIN="1")["ready"])
+        self.assertIs(False, self.doctor(CQA_STUB_NO_DAEMON="1")["ready"])
+        self.assertIs(False, self.doctor(CQA_STUB_MISSING="nu")["ready"])
+        self.assertIs(False, self.doctor(CQA_STUB_MISSING="agence")["ready"])
+        for version in ("1.3.9", "unknown", "1.4.0-rc1"):
+            with self.subTest(version=version):
+                self.assertIs(False, self.doctor(CQA_STUB_VERSION=version)["ready"])
 
     def test_registry_and_tag_overrides(self):
         self.doctor(GM_CQA_REGISTRY="registry.example.org/team", GM_CQA_TOOLBOX_TAG="3")
@@ -1955,6 +1966,7 @@ class DoctorTest(LauncherCase):
         self.assertIs(False, report["agence_crawl"])
         self.assertIs(False, report["agence_1_2"])
         self.assertIs(False, report["agence_1_4"])
+        self.assertIs(False, report["ready"])
 
 
 class PullTest(LauncherCase):
@@ -1969,6 +1981,13 @@ class PullTest(LauncherCase):
         self.assertEqual(len(IMAGES), len(self.calls()))
         self.assertIn("docker login", result.stderr)
         self.assertIn("registry.gitlab.gingerminds.fr", result.stderr)
+
+    def test_failure_names_the_registry_host_only(self):
+        result = self.launch("pull", CQA_STUB_FAIL="/nu:")
+        self.assertIn("docker login registry.gitlab.gingerminds.fr\n", result.stderr)
+        self.assertNotIn("docker login registry.gitlab.gingerminds.fr/", result.stderr)
+        result = self.launch("pull", CQA_STUB_FAIL="/nu:", GM_CQA_REGISTRY="registry.example.org/team/")
+        self.assertIn("docker login registry.example.org\n", result.stderr)
 
 
 class CheckTest(LauncherCase):
